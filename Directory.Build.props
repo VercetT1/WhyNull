@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- .NET 11 needs the .NET 11 SDK, so it is opt-in: dotnet test -p:Net11=true -->
+    <TestFrameworks>net48;net10.0</TestFrameworks>
+    <TestFrameworks Condition="'$(Net11)' == 'true'">$(TestFrameworks);net11.0</TestFrameworks>
+  </PropertyGroup>
+</Project>

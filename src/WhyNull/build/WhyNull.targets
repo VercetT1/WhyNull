@@ -1,0 +1,46 @@
+<Project>
+
+  <!--
+    Settings (put them in your project file):
+      WhyNullEnabled  true/false. Default: true.
+      WhyNullExclude  Types to leave alone, separated by ';'. '*' is a wildcard.
+                      Example: MyApp.Math.*;MyApp.Parser
+  -->
+  <PropertyGroup>
+    <WhyNullEnabled Condition="'$(WhyNullEnabled)' == ''">true</WhyNullEnabled>
+    <WhyNullTaskAssembly Condition="'$(WhyNullTaskAssembly)' == ''">$(MSBuildThisFileDirectory)..\tasks\WhyNull.Tasks.dll</WhyNullTaskAssembly>
+  </PropertyGroup>
+
+  <UsingTask TaskName="WhyNull.WhyNullTask" AssemblyFile="$(WhyNullTaskAssembly)" />
+
+  <!-- Forces a recompile when a setting or WhyNull itself changes, so a processed DLL is never out of date. -->
+  <Target Name="WhyNullTrackSettings" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_WhyNullSettingsFile>$(IntermediateOutputPath)$(MSBuildProjectName).WhyNull.settings</_WhyNullSettingsFile>
+    </PropertyGroup>
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(_WhyNullSettingsFile)"
+                      Lines="Enabled=$(WhyNullEnabled)|Exclude=$([MSBuild]::Escape('$(WhyNullExclude)'))"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <CustomAdditionalCompileInputs Include="$(_WhyNullSettingsFile);$(WhyNullTaskAssembly)" />
+      <FileWrites Include="$(_WhyNullSettingsFile)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Runs on obj\, right after the C# compiler and before anything copies, packs or publishes the DLL. -->
+  <Target Name="WhyNullWeave"
+          AfterTargets="CoreCompile"
+          Condition="'$(WhyNullEnabled)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_WhyNullKeyFile Condition="'$(SignAssembly)' == 'true' and '$(DelaySign)' != 'true' and '$(PublicSign)' != 'true'">$(KeyOriginatorFile)</_WhyNullKeyFile>
+      <_WhyNullKeyFile Condition="'$(_WhyNullKeyFile)' == '' and '$(SignAssembly)' == 'true' and '$(DelaySign)' != 'true' and '$(PublicSign)' != 'true'">$(AssemblyOriginatorKeyFile)</_WhyNullKeyFile>
+    </PropertyGroup>
+    <WhyNullTask AssemblyPath="@(IntermediateAssembly->'%(FullPath)')"
+                 References="@(ReferencePath)"
+                 KeyFile="$(_WhyNullKeyFile)"
+                 Exclude="$(WhyNullExclude)" />
+  </Target>
+
+</Project>

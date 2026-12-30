@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- netstandard2.0 loads in both Visual Studio's MSBuild (.NET Framework) and `dotnet build`. -->
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>WhyNull.Tasks</AssemblyName>
+    <RootNamespace>WhyNull</RootNamespace>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>WhyNull</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>ShalomD</Authors>
+    <Description>NullReferenceException messages that say what was null: "order.Customer.Address was null when reading City". Works at build time, needs no code changes and adds no runtime dependency.</Description>
+    <PackageTags>NullReferenceException;null;diagnostics;debugging;exceptions;il;weaving;msbuild</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts</PackageOutputPath>
+    <!-- NU5128/NU5100: there is deliberately no lib folder, only a build task. -->
+    <NoWarn>$(NoWarn);NU5128;NU5100</NoWarn>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);AddTaskToPackage</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Mono.Cecil" Version="0.11.6" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.8.43" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="build\WhyNull.targets" Pack="true" PackagePath="build\" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <Target Name="AddTaskToPackage">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(OutputPath)WhyNull.Tasks.dll;$(OutputPath)Mono.Cecil*.dll" PackagePath="tasks" />
+    </ItemGroup>
+  </Target>
+
+</Project>

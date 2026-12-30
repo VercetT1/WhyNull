@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>$(TestFrameworks)</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <DefineConstants Condition="'$(RuntimeAsync)' == 'true'">$(DefineConstants);RUNTIME_ASYNC</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net48'" />
+  </ItemGroup>
+
+  <!-- Both builds define the same type names, so they are loaded by reflection. -->
+  <ItemGroup>
+    <ProjectReference Include="..\TestCases.Plain\TestCases.Plain.csproj" Aliases="plain" />
+    <ProjectReference Include="..\TestCases.Woven\TestCases.Woven.csproj" Aliases="woven" />
+  </ItemGroup>
+
+</Project>

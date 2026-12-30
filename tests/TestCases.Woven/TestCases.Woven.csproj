@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\TestCases\TestCases.props" />
+
+  <PropertyGroup>
+    <WhyNullTaskAssembly>$(MSBuildThisFileDirectory)..\..\src\WhyNull\bin\$(Configuration)\netstandard2.0\WhyNull.Tasks.dll</WhyNullTaskAssembly>
+    <WhyNullExclude>TestCases.Excluded*</WhyNullExclude>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WhyNull\WhyNull.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" />
+  </ItemGroup>
+
+  <Import Project="..\..\src\WhyNull\build\WhyNull.targets" />
+</Project>
